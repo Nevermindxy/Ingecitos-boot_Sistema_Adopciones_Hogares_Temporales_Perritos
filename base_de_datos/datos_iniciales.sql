@@ -26,7 +26,7 @@ INSERT INTO perro (nombre,raza,edad,sexo,tamano,estado,ubicacion,fecha_registro)
 ('Kira','Husky siberiano',2,'Hembra','Grande','Hogar Temporal','Obrajes',CURDATE()-INTERVAL 25 DAY),
 ('Zeus','Rottweiler',5,'Macho','Grande','Adoptado','Sopocachi',CURDATE()-INTERVAL 24 DAY),
 ('Lola','Pug',2,'Hembra','Pequeño','Adoptado','Miraflores',CURDATE()-INTERVAL 23 DAY),
-('Duke','Pitbull',3,'Macho','Mediano','Adoptado','Obrajes',CURDATE()-INTERVAL 22 DAY),
+('Duke','Pitbull',3,'Hembra','Mediano','Adoptado','Obrajes',CURDATE()-INTERVAL 22 DAY),
 ('Daisy','Dálmata',1,'Hembra','Mediano','Adoptado','Calacoto',CURDATE()-INTERVAL 21 DAY);
 INSERT INTO asignacion_temporal (id_perro,id_hogar,fecha_inicio,fecha_fin,observaciones,finalizada,fecha_cierre) VALUES
 (8,1,CURDATE()-INTERVAL 10 DAY,CURDATE()+INTERVAL 20 DAY,'Periodo de adaptacion',0,NULL),
