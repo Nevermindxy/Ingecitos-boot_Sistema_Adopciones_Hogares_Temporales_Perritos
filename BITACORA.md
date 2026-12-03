@@ -99,9 +99,13 @@ de ayer con eso del problema
 * **Modelo matemático de cadenas de Markov (`markov.py` y reportes):** Se implementó la proyección dinámica de estados de los perritos a partir de los conteos activos en la base de datos usando vectores de estado y matrices de transición (con `numpy` y `matplotlib`), calculando iteraciones sucesivas mediante producto matricial ($v^{(t+1)} = v^{(t)} P$) y contemplando el caso base de población cero para evitar divisiones indefinidas.
 * **Estado y control de versiones:** Cambios listos para probar en la aplicación y registrar en el repositorio mediante `git add`, `git commit` y `git push` estándar, excluyendo `__pycache__/`.
 
- ### Sesión 8: pendiente
- * **Fecha:** [27/11/2026]
-* **Objetivo:** 
+ ### Sesión 9: pendiente
+ * **Fecha:** [28/11/2026]
+* **Objetivo:** Adicionar datos 
 * * **Actividades realizadas:**
  * Adicion de ci
  * Falta mejorar el apartado grafico de reportes
+### Sesión 10: Adicion de datos
+* **Fecha:** [03/12/2026]
+* **Objetivo:** Adicionar datos iniciales
+ * En la actividad de hoy hicimos la adicion de datos de pruebas por medio del archivo datos_iniciales.sql donde se subió junto a la carpeta de base_de_datos para seguir con la relación del programa y consultas
