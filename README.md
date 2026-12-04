@@ -1,19 +1,51 @@
-# Huellitas — CI como clave primaria
 
-Usa sistema_perritos.sql para una instalación nueva. Si ya existe la base, respáldala antes de eliminarla manualmente; no se incluye DROP DATABASE. Si necesitas conservar registros, debes obtener los CI reales y migrar las relaciones antes de usar esta versión. No uses la migración antigua como sustituto.
+## Ingecitos Boot
 
-El CI admite 5 a 10 dígitos y complemento opcional -1A (regla del proyecto, no verificación oficial). Se conserva como texto. ON UPDATE CASCADE permite corregir el CI y actualizar sus referencias.
+# Sistema de Adopciones y Hogares Temporales de perritos
 
-2. Ajusta usuario, contraseña y puerto de MySQL en conexion.py si es necesario.
-3. Ejecuta `python -m pip install -r requirements.txt` y `python main.py`.
-4. Usuario admin, contraseña somosingecitos (demostración local, no producción).
+> El proyecto actuara una aplicacion de escritorio donde el usuario podra gestionar datos de cada perrito(registrar comportamiento, estado medico, también indicar si el perrito esta en un albergue o no y por ultimo buscar al perrito por nombre o codigo solicitado)
 
-Cambios: nombres de mínimo dos letras, límites de columnas, teléfonos locales de ocho dígitos, direcciones de mínimo cinco caracteres, raza seleccionable y personalizada, calendario independiente con aceptar/cancelar, reportes en tabla antes de mostrar gráficas, selector Markov de 1 a 60 periodos. Sin dotenv. El calendario permite navegar libremente; adopción e inicio de estadía mantienen la regla de fecha actual, y el registro de perros no permite fechas futuras. El modelo Markov conserva las ponderaciones heurísticas anteriores. No es una predicción mensual validada.
 
-Reemplaza los cinco archivos Python modificados; conserva los demás de Huellitas_corregido. No necesitas configurar_login.py ni .env. Se comprobó sintaxis y validaciones básicas, no la interfaz completa ni MySQL real. Comprueba especialmente calendario, altas, cambios de raza y gráficas en tu equipo.
+---
+##  Integrantes:
 
-## CI del responsable del hogar
-Se conserva id_hogar como clave primaria. El CI del responsable es obligatorio y puede repetirse entre hogares. Para una base existente, agregar primero ci_responsable VARCHAR(15) NULL, completar los CI reales y luego cambiar a NOT NULL. Para una instalación nueva usar el SQL completo.
+| Nombre | GitHub | Link de github | Rol
+| :--- | :--- |:--- | :---
+| Emilio Walter Garcia Burgoa | Nevermindxy | [Nevermindxy](https://github.com/Nevermindxy)| Developer
+| Ignacio Fernandez Itusaca | AztecA8789 |[AztecA8789](https://github.com/aztecA8789)| Document Master, Developer
+| Brayan Oruña Guarachi | AguaC0nGas | [AguaC0nGas](https://github.com/AguaC0nGas) | Developer
+| Yasser Caba Murillo | Treund22| [Treund22](https://github.com/Treund22)| Scrum Master, Developer
+| Harold Alvarez Limachi | HaroldAlvarez06 | [HaroldAlvarez06](https://github.com/HaroldAlvarez06)|Product Owner, Developer
+##  Pasos para levantar el programa y la base de datos
 
-## Reportes Excel y alimentación
-Instala las dependencias con `python -m pip install -r requirements.txt`. Ejecuta `python main.py`. Los cuatro reportes tienen botón Generar Excel. Los archivos XLSX contienen tablas y resumen (las gráficas se muestran en pantalla). El costo es estimado, con tarifa editable de Bs 6 por día. Se cuentan días desde el registro hasta la adopción, descontando asignaciones hasta su cierre real; una asignación vencida sin cerrar sigue fuera del albergue. Se incluye el ingreso y retorno y se excluye la salida. No se registran compras ni tarifas históricas. Los datos de prueba son para una base vacía. SQL sin cambios, ubicado en base_de_datos. No se necesita recrear la base existente.
+###  Requisitos previos
+* **Python:** Versión 3.12 o superior (recomendado).
+* **Servidor MySQL:** Tener instalado XAMPP (para usar el servidor local).
+* **Gestor de BD:** Un programa para correr el archivo `.sql` (como MySQL Workbench, DBeaver o el mismo phpMyAdmin de XAMPP).
+* **Editor de Código:** Visual Studio Code o el IDE de tu preferencia.
+
+###  Instalación y Configuración
+
+**1. Preparar la Base de Datos:**
+* Inicia los servicios de **Apache** y **MySQL** desde el panel de control de XAMPP.
+* Abre tu gestor de base de datos.
+* Crea una nueva base de datos y ejecuta el archivo `.sql` del proyecto para generar las tablas correspondientes.
+
+**2. Descargar el Proyecto:**
+* Clona este repositorio o descarga el código fuente y ábrelo en tu IDE (ej. Visual Studio Code).
+
+**3. Instalar Dependencias:**
+* Abre la terminal integrada de tu IDE y ejecuta los siguientes comandos para instalar el conector de base de datos, las librerías matemáticas y la interfaz gráfica (por si tu versión de Python no la trajo incluida):
+  ```bash
+  pip install mysql-connector-python
+  pip install matplotlib
+  pip install numpy
+  pip install tk
+
+4. Configurar la Conexión (Opcional):
+
+ Por defecto, el sistema está configurado para XAMPP. Si tu usuario o contraseña de MySQL son diferentes, actualízalos dentro del archivo conexion.py.
+
+5. Ejecutar la Aplicación:
+
+ Finalmente, para iniciar el Sistema de Adopciones, ejecuta el archivo principal con el siguiente comando:
