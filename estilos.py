@@ -37,3 +37,8 @@ def aplicar_estilos(root):
     style.configure("Treeview", background="white", foreground=COLORES["texto"], rowheight=26, fieldbackground="white", font=("Segoe UI", 9))
     style.configure("Treeview.Heading", background=COLORES["primario"], foreground="white", font=("Segoe UI", 10, "bold"), padding=6)
     style.map("Treeview", background=[("selected", "#BEE3F8")], foreground=[("selected", "#1A202C")])
+    style.configure('Reporte.TLabel',background='white',foreground='#475569')
+    for nombre,color,hover in [('ReporteAzul','#2B6CB0','#2C5282'),('ReporteMorado','#5366A6','#414F85'),('ReporteVerde','#2F855A','#276749'),('ReporteOro','#986515','#805314'),('Excel','#217346','#185C37')]:
+        estilo=nombre+'.TButton'
+        style.configure(estilo,background=color,foreground='white',font=('Segoe UI',10,'bold'),padding=(12,12),borderwidth=0)
+        style.map(estilo,background=[('disabled','#CBD5E0'),('active',hover)],foreground=[('disabled','#475569')])

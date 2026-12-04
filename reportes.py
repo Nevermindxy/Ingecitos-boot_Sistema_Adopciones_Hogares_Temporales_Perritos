@@ -1,5 +1,7 @@
 from tkinter import *
 from tkinter import ttk
+from contabilidad import CostosAlimentacion
+from exportaciones import ExportadorReportes
 from markov import ModeloMarkov, GraficaEstadistica
 
 class GestionReportes:
@@ -12,32 +14,24 @@ class GestionReportes:
         ttk.Label(self.parent, text="Panel de Reportes y Estadísticas", style="Titulo.TLabel").pack(pady=20)
 
         panel = ttk.Frame(self.parent)
-        panel.pack(pady=10)
+        panel.pack(fill=X, padx=35, pady=12)
+        opciones = [
+            ('Estadísticas del sistema', 'Distribución de perritos por estado', self.abrir_estadistica, 'ReporteAzul.TButton'),
+            ('Proyección dinámica (Markov)', 'Simulación de cambios de estado', self.abrir_grafica_markov, 'ReporteMorado.TButton'),
+            ('Perritos adoptados', 'Historial detallado de adopciones', self.abrir_detalle_adopciones, 'ReporteVerde.TButton'),
+            ('Costos de alimentación', 'Costo diario y acumulado en el albergue', self.abrir_costos, 'ReporteOro.TButton')]
+        for i, (titulo, detalle, accion, estilo) in enumerate(opciones):
+            tarjeta = ttk.Frame(panel, style='Card.TFrame', padding=14)
+            tarjeta.grid(row=i//2,column=i%2,sticky='nsew',padx=8,pady=8)
+            ttk.Label(tarjeta,text=detalle,style='Reporte.TLabel').pack(pady=(0,10))
+            ttk.Button(tarjeta,text=titulo,style=estilo,command=accion).pack(fill=X)
+        for i in range(2): panel.columnconfigure(i,weight=1)
 
-        ttk.Button(
-            panel,
-            text="Ver Estadística del Sistema ",
-            style="Primario.TButton",
-            width=36,
-            command=self.abrir_estadistica
-        ).pack(pady=8)
-
-        ttk.Button(
-            panel,
-            text="Proyección Dinámica (Markov)",
-            style="Primario.TButton",
-            width=36,
-            command=self.abrir_grafica_markov
-        ).pack(pady=8)
-
-        ttk.Button(
-            panel,
-            text="Reporte de Perritos Adoptados",
-            style="Exito.TButton",
-            width=36,
-            command=self.abrir_detalle_adopciones
-        ).pack(pady=8)
-
+    def abrir_costos(self):
+        ventana=Toplevel(self.parent)
+        ventana.title('Costos de alimentación')
+        ventana.geometry('900x540')
+        CostosAlimentacion(ventana,self.db)
 
     def abrir_estadistica(self):
         ventana = Toplevel(self.parent)
@@ -121,3 +115,6 @@ class GestionReportes:
             font=("Segoe UI", 10, "bold")
         ).pack(pady=(4, 12))
 
+
+        if cursor is not None:
+            ttk.Button(ventana,text="Generar Excel",style="Excel.TButton",command=lambda: ExportadorReportes.generar_excel(ventana,"Perritos adoptados",[e[1] for e in encabezados],registros,[f"Total de adopciones: {len(registros)}"])).pack(pady=8)

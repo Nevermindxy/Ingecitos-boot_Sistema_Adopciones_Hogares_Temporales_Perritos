@@ -1,3 +1,4 @@
+from exportaciones import ExportadorReportes
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -85,6 +86,7 @@ class ModeloMarkov:
             matriz.insert("", END, values=(nombre, *[f"{v:.4f}" for v in fila]))
         matriz.pack(fill="x", padx=10)
         ttk.Button(self.area, text="Mostrar gráfica", command=self.crear_grafica).pack(side="bottom", pady=8)
+        ttk.Button(self.area,text="Generar Excel",style="Excel.TButton",command=self.exportar_excel).pack(side="bottom",pady=4)
         marco = ttk.Frame(self.area)
         marco.pack(fill="both", expand=True, padx=10, pady=8)
         tabla = ttk.Treeview(marco, columns=("periodo", "A", "H", "D"), show="headings")
@@ -97,6 +99,11 @@ class ModeloMarkov:
         tabla.pack(fill="both", expand=True)
         for i, fila in enumerate(historial):
             tabla.insert("", END, values=(i, *[f"{v:.2%}" for v in fila]))
+
+    def exportar_excel(self):
+        filas=[(i,*[f'{v:.2%}' for v in fila]) for i,fila in enumerate(self.historial)]
+        matriz=[(n,*[f'{v:.4f}' for v in fila]) for n,fila in zip(('Albergue','Temporal','Adoptado'),self.P)]
+        ExportadorReportes.generar_excel(self.parent,'Proyección dinámica (Markov)',('Periodo','Disponible','Hogar temporal','Adoptado'),filas,[f'Base: {self.total} perritos. Simulación heurística, sin equivalencia mensual.'],[('Matriz de transición',('Estado','A','H','D'),matriz)])
 
     def crear_grafica(self):
         historial, P, total = self.historial, self.P, self.total
@@ -160,6 +167,8 @@ class GraficaEstadistica:
             tabla.insert("", END, values=(nombre, cantidad, f"{porcentaje:.2%}"))
         tabla.pack(fill="x", padx=15, pady=10)
         ttk.Button(self.parent, text="Mostrar gráfica", command=self.crear_grafica).pack(pady=8)
+        filas=[(n,c,f"{c/total if total else 0:.2%}") for n,c in zip(("Disponible","Hogar Temporal","Adoptado","Total"),(*self.conteos,total))]
+        ttk.Button(self.parent,text="Generar Excel",style="Excel.TButton",command=lambda: ExportadorReportes.generar_excel(self.parent,"Estadísticas del sistema",("Estado","Cantidad","Porcentaje"),filas)).pack(pady=4)
 
     def crear_grafica(self):
         disp, hogar, adop = self.conteos
