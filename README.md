@@ -57,6 +57,9 @@ Está conformada por las siguientes seis tablas:
 **2. Descargar el Proyecto:**
 
 * Clona este repositorio o descarga el código fuente.
+```bash
+https://github.com/Nevermindxy/Ingecitos-boot_Sistema_Adopciones_Hogares_Temporales_Perritos.git
+```
 * Abre la carpeta principal del proyecto en tu IDE (ej. Visual Studio Code).
 * Verifica que los archivos Python y la carpeta `base_de_datos` se encuentren dentro del proyecto.
 
