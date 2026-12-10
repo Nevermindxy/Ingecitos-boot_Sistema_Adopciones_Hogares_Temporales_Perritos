@@ -56,7 +56,7 @@ class GestionReportes:
         frame_tabla = ttk.Frame(ventana)
         frame_tabla.pack(fill=BOTH, expand=True, padx=15, pady=8)
 
-        columnas = ("id", "perro", "raza", "edad", "ci", "adoptante", "telefono", "direccion", "fecha")
+        columnas = ("id", "perro", "raza", "edad", "ci", "adoptante", "telefono", "direccion", "fecha", "obs")
         tabla = ttk.Treeview(frame_tabla, columns=columnas, show="headings")
 
         encabezados = [
@@ -69,11 +69,12 @@ class GestionReportes:
             ("telefono", "Teléfono", 100),
             ("direccion", "Dirección", 170),
             ("fecha", "Fecha Adopción", 110),
+            ("obs", "Observaciones", 300),
         ]
 
         for col, texto, ancho in encabezados:
             tabla.heading(col, text=texto)
-            tabla.column(col, width=ancho, anchor="center")
+            tabla.column(col, width=ancho, anchor="center", stretch=False)
 
         scroll_y = ttk.Scrollbar(frame_tabla, orient="vertical", command=tabla.yview)
         tabla.configure(yscrollcommand=scroll_y.set)
@@ -93,7 +94,7 @@ class GestionReportes:
                 CONCAT(ad.nombre, ' ', ad.apellido),
                 ad.telefono,
                 ad.direccion,
-                a.fecha_adopcion
+                a.fecha_adopcion, COALESCE(a.observaciones, '')
             FROM adopcion a
             INNER JOIN perro p ON a.id_perro = p.id_perro
             INNER JOIN adoptante ad ON a.ci = ad.ci

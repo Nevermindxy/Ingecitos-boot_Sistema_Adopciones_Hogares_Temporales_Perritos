@@ -16,12 +16,16 @@ def validar_solo_letras(valor, nombre_campo, minimo=2, maximo=50):
     return True, ""
 
 def validar_longitud(valor, campo, minimo, maximo):
+    if any(ord(c) < 32 for c in valor):
+        return False, f"El campo '{campo}' contiene caracteres no permitidos."
     if not minimo <= len(valor.strip()) <= maximo:
         return False, f"El campo '{campo}' debe tener entre {minimo} y {maximo} caracteres."
     return True, ""
 
 def validar_entero_rango(valor: str, nombre_campo: str, minimo: int, maximo: int):
     try:
+        if not re.fullmatch(r"[0-9]+", valor.strip()):
+            raise ValueError()
         num = int(valor.strip())
         if num < minimo or num > maximo:
             return False, f"El campo '{nombre_campo}' debe estar entre {minimo} y {maximo}."
@@ -58,3 +62,12 @@ def validar_ci(valor):
     if not re.fullmatch(r"[0-9]{5,10}(?:-[0-9][A-Z])?", valor.strip().upper()):
         return False, "Ingresa un CI de 5 a 10 dígitos, con complemento opcional (ej. 1234567-1A)."
     return True, ""
+
+
+def validar_observaciones(valor):
+    valor = valor.strip()
+    if len(valor) > 200:
+        raise ValueError("Observaciones: máximo 200 caracteres.")
+    if any(ord(c) < 32 for c in valor):
+        raise ValueError("Observaciones: contiene caracteres no permitidos.")
+    return valor

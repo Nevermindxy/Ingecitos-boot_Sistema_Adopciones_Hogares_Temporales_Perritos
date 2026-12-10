@@ -47,6 +47,9 @@ class ExportadorReportes:
 
     @classmethod
     def generar_excel(cls, parent, titulo, columnas, datos, notas=(), extras=()):
+        if not datos:
+            messagebox.showwarning("Excel", "No hay datos para exportar.", parent=parent)
+            return
         ruta = filedialog.asksaveasfilename(parent=parent, defaultextension='.xlsx', filetypes=[('Libro de Excel', '*.xlsx')], initialfile='Reporte_Huellitas.xlsx')
         if not ruta:
             return

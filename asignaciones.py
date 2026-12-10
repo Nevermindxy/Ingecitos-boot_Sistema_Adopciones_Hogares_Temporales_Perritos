@@ -3,7 +3,7 @@ from tkinter import ttk, messagebox
 from datetime import datetime
 from calendario import DateEntry
 from operaciones import asignar, finalizar
-from validaciones import validar_requeridos, validar_rango_fechas
+from validaciones import validar_observaciones, validar_requeridos, validar_rango_fechas
 
 class GestionAsignaciones:
     def __init__(self, parent, db):
@@ -49,19 +49,26 @@ class GestionAsignaciones:
         ttk.Button(frame_btn, text="Finalizar estadía", style="Peligro.TButton", width=13, command=self.eliminar).grid(row=1, column=0, padx=5, pady=5)
         ttk.Button(frame_btn, text="Refrescar Listas", style="Primario.TButton", width=13, command=self.cargar_combos).grid(row=1, column=1, padx=5, pady=5)
 
+        ttk.Button(frame_btn, text="Limpiar", command=self.limpiar).grid(row=2, column=0, columnspan=2, pady=5)
+
         der = ttk.Frame(contenedor)
         der.pack(side="left", fill="both", expand=True)
 
         scroll = ttk.Scrollbar(der)
         scroll.pack(side="right", fill="y")
+        horizontal = ttk.Scrollbar(der, orient="horizontal")
+        horizontal.pack(side="bottom", fill="x")
 
-        self.tabla = ttk.Treeview(der, columns=("id", "perro", "hogar", "inicio", "fin", "situacion"), show="headings", yscrollcommand=scroll.set)
+        self.tabla = ttk.Treeview(der, columns=("id", "perro", "hogar", "inicio", "fin", "situacion", "obs"), show="headings", yscrollcommand=scroll.set, xscrollcommand=horizontal.set)
         scroll.config(command=self.tabla.yview)
+        horizontal.config(command=self.tabla.xview)
 
         for col, texto, ancho in [("id", "ID", 45), ("perro", "Perrito", 120), ("hogar", "Hogar Temporal", 140), ("inicio", "Inicio", 95), ("fin", "Fin", 95), ("situacion", "Situación", 95)]:
             self.tabla.heading(col, text=texto)
-            self.tabla.column(col, width=ancho, anchor="center")
+            self.tabla.column(col, width=ancho, anchor="center", stretch=False)
 
+        self.tabla.heading("obs", text="Observaciones")
+        self.tabla.column("obs", width=280, anchor="w", stretch=False)
         self.tabla.tag_configure("par", background="#EDF2F7")
         self.tabla.tag_configure("impar", background="#FFFFFF")
         self.tabla.pack(fill="both", expand=True)
@@ -78,7 +85,7 @@ class GestionAsignaciones:
         for fila in self.tabla.get_children():
             self.tabla.delete(fila)
         sql = """
-            SELECT a.id_asignacion, p.nombre, h.nombre_responsable, a.fecha_inicio, a.fecha_fin, CASE WHEN a.finalizada=1 THEN 'Finalizada' WHEN a.fecha_fin<CURDATE() THEN 'Vencida' ELSE 'Activa' END
+            SELECT a.id_asignacion, p.nombre, h.nombre_responsable, a.fecha_inicio, a.fecha_fin, CASE WHEN a.finalizada=1 THEN 'Finalizada' WHEN a.fecha_fin<CURDATE() THEN 'Vencida' ELSE 'Activa' END, COALESCE(a.observaciones, '')
             FROM asignacion_temporal a
             JOIN perro p ON a.id_perro = p.id_perro
             JOIN hogar_temporal h ON a.id_hogar = h.id_hogar
@@ -95,11 +102,13 @@ class GestionAsignaciones:
         if not sel:
             return
         id_asig = self.tabla.item(sel[0], "values")[0]
-        cursor = self.db.ejecutar("SELECT id_perro, id_hogar, fecha_inicio, fecha_fin FROM asignacion_temporal WHERE id_asignacion=%s", (id_asig,))
+        cursor = self.db.ejecutar("SELECT id_perro, id_hogar, fecha_inicio, fecha_fin, COALESCE(observaciones, '') FROM asignacion_temporal WHERE id_asignacion=%s", (id_asig,))
         datos = cursor.fetchone() if cursor else None
         if datos:
             self.fecha_inicio.set_date(datos[2])
             self.fecha_fin.set_date(datos[3])
+            self.observaciones.delete(0, END)
+            self.observaciones.insert(0, datos[4])
 
     def validar_campos(self):
         perro_val = self.cb_perro.get()
@@ -117,11 +126,15 @@ class GestionAsignaciones:
             messagebox.showerror("Fechas inválidas", msg)
             return None
 
+        if perro_val not in self.cb_perro["values"] or hogar_val not in self.cb_hogar["values"]:
+            messagebox.showwarning("Selección", "Selecciona valores de las listas."); return None
         id_perro = int(perro_val.split(" - ")[0])
         id_hogar = int(hogar_val.split(" - ")[0])
         return (id_perro, id_hogar, f_ini, f_fin)
 
     def anadir(self):
+        if self.tabla.selection():
+            messagebox.showwarning("Selección", "Limpia el formulario antes de asignar."); return
         vals=self.validar_campos()
         if not vals: return
         try:
@@ -135,25 +148,39 @@ class GestionAsignaciones:
 
     def actualizar(self):
         sel=self.tabla.selection()
-        if not sel: return
+        if not sel:
+            messagebox.showwarning("Selección", "Selecciona una asignación."); return
         ident=self.tabla.item(sel[0],'values')[0]
         try:
             with self.db.transaccion() as c:
                 c.execute('SELECT fecha_inicio,finalizada FROM asignacion_temporal WHERE id_asignacion=%s FOR UPDATE',(ident,))
-                inicio, cerrada=c.fetchone()
+                registro=c.fetchone()
+                if not registro: raise ValueError("La asignación ya no existe.")
+                inicio, cerrada=registro
+                obs=validar_observaciones(self.observaciones.get())
                 fin=self.fecha_fin.get_date()
-                if cerrada or fin<inicio: raise ValueError('Estadía finalizada o fecha inválida.')
-                c.execute('UPDATE asignacion_temporal SET fecha_fin=%s WHERE id_asignacion=%s',(fin,ident))
+                if cerrada:
+                    c.execute('UPDATE asignacion_temporal SET observaciones=%s WHERE id_asignacion=%s',(obs,ident))
+                else:
+                    if fin<inicio: raise ValueError('Fecha inválida.')
+                    c.execute('UPDATE asignacion_temporal SET fecha_fin=%s, observaciones=%s WHERE id_asignacion=%s',(fin,obs,ident))
         except Exception as e:
             messagebox.showerror('Error',str(e)); return
         self.cargar_datos()
 
     def eliminar(self):
         sel=self.tabla.selection()
-        if not sel: return
+        if not sel:
+            messagebox.showwarning("Selección", "Selecciona una asignación."); return
         if not messagebox.askyesno('Confirmar','¿Confirmar el retorno al albergue?'): return
         try: finalizar(self.db,self.tabla.item(sel[0],'values')[0])
         except Exception as e:
             messagebox.showerror('Error',str(e)); return
         self.cargar_datos(); self.cargar_combos()
 
+
+    def limpiar(self):
+        self.tabla.selection_remove(*self.tabla.selection())
+        self.observaciones.delete(0, END)
+        self.cb_perro.set(""); self.cb_hogar.set("")
+        self.fecha_inicio.set_date(datetime.now()); self.fecha_fin.set_date(datetime.now())
