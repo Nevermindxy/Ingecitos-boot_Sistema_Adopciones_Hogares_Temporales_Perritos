@@ -109,3 +109,7 @@ de ayer con eso del problema
 * **Fecha:** [03/12/2026]
 * **Objetivo:** Adicionar datos iniciales
  * En la actividad de hoy hicimos la adicion de datos de pruebas por medio del archivo datos_iniciales.sql donde se subió junto a la carpeta de base_de_datos para seguir con la relación del programa y consultas
+### Sesión 11: Corrección de validaciones y observaciones 
+* **Fecha:** [11/12/2026]
+* **Objetivo:** Corregir y adicionar validaciones y observaciones dentro del programa 
+ *Bajo la sugerencia del docente se recomendó encarecidamente que se modificara las validaciones de la fecha y adicionar un apartado de observaciones en el sistema 
